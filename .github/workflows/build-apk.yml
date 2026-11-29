@@ -1,1 +1,303 @@
+name: Build Android APK
+
+# Self-contained: only needs index.html in the repository (top folder or
+# app/src/main/assets/www/). Everything else for the Android app is generated here.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Android project
+        run: |
+          set -euo pipefail
+          P=_android
+          rm -rf "$P"
+          mkdir -p $P/app/src/main/assets/www $P/app/src/main/java/com/coresculpt/app \
+                   $P/app/src/main/res/values $P/app/src/main/res/drawable $P/app/src/main/res/mipmap-anydpi-v26
+
+          SRC=$(ls app/src/main/assets/www/index.html 2>/dev/null || find . -maxdepth 1 -iname 'index.html' | head -n1)
+          if [ -z "$SRC" ]; then echo "index.html not found in the repository"; exit 1; fi
+          cp "$SRC" $P/app/src/main/assets/www/index.html
+
+          cat > $P/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "CoreSculpt30"
+          include ':app'
+          EOF
+
+          cat > $P/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF
+
+          cat > $P/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat > $P/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.coresculpt.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.coresculpt.app'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 2
+                  versionName '1.1-abroller'
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
+          EOF
+
+          cat > $P/app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:theme="@style/AppTheme">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+                      android:screenOrientation="portrait"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > $P/app/src/main/res/values/strings.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources><string name="app_name">CoreSculpt 30</string></resources>
+          EOF
+
+          cat > $P/app/src/main/res/values/styles.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="bg">#FF08080A</color>
+              <color name="gold">#FFFACC15</color>
+              <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+                  <item name="android:windowBackground">@color/bg</item>
+                  <item name="android:statusBarColor">@color/bg</item>
+                  <item name="android:navigationBarColor">@color/bg</item>
+                  <item name="android:colorAccent">@color/gold</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > $P/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+              <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+
+          cat > $P/app/src/main/res/drawable/ic_launcher_background.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#FF08080A" android:pathData="M0,0h108v108h-108z" />
+              <path android:fillColor="#FFFACC15" android:pathData="M54,22a32,32 0,1 1,0 64a32,32 0,1 1,0 -64z" />
+          </vector>
+          EOF
+
+          cat > $P/app/src/main/res/drawable/ic_launcher_foreground.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#FF08080A" android:pathData="M42,36h10v9h-10z M56,36h10v9h-10z M42,49h10v9h-10z M56,49h10v9h-10z M42,62h10v9h-10z M56,62h10v9h-10z" />
+          </vector>
+          EOF
+
+          cat > $P/app/src/main/java/com/coresculpt/app/MainActivity.java <<'EOF'
+          package com.coresculpt.app;
+
+          import android.app.Activity;
+          import android.content.ActivityNotFoundException;
+          import android.content.Intent;
+          import android.net.ConnectivityManager;
+          import android.net.NetworkCapabilities;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import androidx.annotation.NonNull;
+          import androidx.webkit.WebViewAssetLoader;
+          import androidx.webkit.WebViewClientCompat;
+
+          public class MainActivity extends Activity {
+              private static final String START_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+              private static final int FILE_CHOOSER_REQUEST = 1001;
+              private WebView webView;
+              private ValueCallback<Uri[]> filePathCallback;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  webView = new WebView(this);
+                  webView.setBackgroundColor(0xFF08080A);
+                  setContentView(webView);
+
+                  final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
+                          .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                          .build();
+
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+                  s.setAllowFileAccess(false);
+                  s.setAllowContentAccess(true);
+                  s.setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+
+                  webView.setWebViewClient(new WebViewClientCompat() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                          return assetLoader.shouldInterceptRequest(request.getUrl());
+                      }
+                      @Override
+                      public boolean shouldOverrideUrlLoading(@NonNull WebView view, @NonNull WebResourceRequest request) {
+                          Uri uri = request.getUrl();
+                          if ("appassets.androidplatform.net".equals(uri.getHost())) return false;
+                          try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (ActivityNotFoundException ignored) { }
+                          return true;
+                      }
+                  });
+
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                          if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                          filePathCallback = callback;
+                          try {
+                              Intent intent = params.createIntent();
+                              intent.setType("*/*");
+                              intent.putExtra(Intent.EXTRA_MIME_TYPES,
+                                      new String[]{"application/pdf", "image/*", "text/csv", "text/comma-separated-values"});
+                              startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                          } catch (ActivityNotFoundException e) {
+                              filePathCallback = null;
+                              return false;
+                          }
+                          return true;
+                      }
+                  });
+
+                  if (savedInstanceState != null) webView.restoreState(savedInstanceState);
+                  else webView.loadUrl(START_URL);
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  if (requestCode == FILE_CHOOSER_REQUEST && filePathCallback != null) {
+                      filePathCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                      filePathCallback = null;
+                      return;
+                  }
+                  super.onActivityResult(requestCode, resultCode, data);
+              }
+
+              @Override
+              @SuppressWarnings("deprecation")
+              public void onBackPressed() {
+                  webView.evaluateJavascript(
+                          "(window.handleAndroidBack && window.handleAndroidBack()) ? 'handled' : 'exit'",
+                          result -> { if (result == null || !result.contains("handled")) finish(); });
+              }
+
+              @Override
+              protected void onSaveInstanceState(@NonNull Bundle outState) {
+                  super.onSaveInstanceState(outState);
+                  webView.saveState(outState);
+              }
+
+              @Override protected void onPause() { super.onPause(); webView.onPause(); }
+              @Override protected void onResume() { super.onResume(); webView.onResume(); }
+              @Override protected void onDestroy() { webView.destroy(); super.onDestroy(); }
+
+              private boolean isOnline() {
+                  ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                  if (cm == null) return false;
+                  NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
+                  return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+              }
+          }
+          EOF
+
+      - name: Bundle Tailwind, icons and fonts for offline use
+        run: |
+          set -euo pipefail
+          WWW=_android/app/src/main/assets/www
+          V=$WWW/vendor
+          mkdir -p $V/fa/css $V/fa/webfonts $V/fonts
+          FA=https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1
+          curl -fsSL https://cdn.tailwindcss.com/3.4.1 -o $V/tailwind.js
+          curl -fsSL $FA/css/all.min.css -o $V/fa/css/all.min.css
+          for f in fa-solid-900 fa-regular-400 fa-brands-400 fa-v4compatibility; do
+            curl -fsSL $FA/webfonts/$f.woff2 -o $V/fa/webfonts/$f.woff2
+            curl -fsSL $FA/webfonts/$f.ttf -o $V/fa/webfonts/$f.ttf
+          done
+          curl -fsSL https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.0.16/files/inter-latin-wght-normal.woff2 -o $V/fonts/inter-latin-wght-normal.woff2
+          printf "@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(./inter-latin-wght-normal.woff2) format('woff2');}\n" > $V/fonts/inter.css
+          sed -i \
+            -e 's#https://cdn.tailwindcss.com/3.4.1#vendor/tailwind.js#' \
+            -e 's#https://cdn.tailwindcss.com"#vendor/tailwind.js"#' \
+            -e 's#https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css#vendor/fa/css/all.min.css#' \
+            -e 's#https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap#vendor/fonts/inter.css#' \
+            $WWW/index.html
+          grep -n 'vendor/' $WWW/index.html
+
+      - name: Build debug APK
+        working-directory: _android
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoreSculpt30-apk
+          path: _android/app/build/outputs/apk/debug/app-debug.apk
 
