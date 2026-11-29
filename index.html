@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#08080A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>CoreSculpt 30 • AI Calisthenics & Six-Pack Transformation</title>
+  <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            galaxy: {
+              bg: '#08080A',
+              card: '#121216',
+              elevated: '#1A1A20',
+              border: '#2A2A32',
+              accent: '#FACC15',
+              blue: '#EAB308',
+              amber: '#F59E0B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at top right, rgba(250, 204, 21, 0.08), transparent 45%), #08080A;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom Scrollbar for Day Selector */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* One UI Style Smooth Black-to-Yellow Card Elevation */
+    .oneui-card {
+      background: linear-gradient(155deg, #16161C 0%, #0D0D11 100%);
+      border: 1px solid rgba(250, 204, 21, 0.18);
+      border-radius: 24px;
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(250, 204, 21, 0.08);
+    }
+    .oneui-pill {
+      border-radius: 9999px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .oneui-pill:active { transform: scale(0.96); }
+
+    /* Custom Range Slider for Step Tracker */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #222229;
+      height: 8px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FACC15, #EAB308);
+      cursor: pointer;
+      border: 3px solid #08080A;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
+    }
+    .active-day-ring { animation: pulseGlow 2.4s infinite; }
+  </style>
+</head>
+<body class="pb-24 select-none">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] sm:max-w-md w-full px-4 py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-zinc-950 text-sm font-bold shadow-2xl border border-yellow-200/60 flex items-center gap-3 transition-all">
+    <i class="fa-solid fa-circle-check text-lg"></i>
+    <span id="toastMessage">Saved successfully!</span>
+  </div>
+
+  <!-- Top Samsung One UI App Header -->
+  <header class="sticky top-0 z-30 bg-[#08080A]/92 backdrop-blur-xl border-b border-yellow-500/20 px-4 pt-4 pb-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-yellow-300 via-yellow-400 to-amber-600 flex items-center justify-center shadow-lg shadow-yellow-500/25">
+          <i class="fa-solid fa-fire-flame-curved text-zinc-950 text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-white">CoreSculpt 30</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-yellow-400/15 text-yellow-400 border border-yellow-400/35">AI Coach</span>
+          </div>
+          <p class="text-xs text-zinc-400" id="headerSubtext">172 cm • 95.0 kg • 30-Day Six-Pack Challenge</p>
+        </div>
+      </div>
+
+      <button onclick="openAppGuideModal()" class="px-3 py-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-yellow-500/35 text-xs font-bold text-yellow-400 flex items-center gap-1.5 transition">
+        <i class="fa-brands fa-android text-sm"></i>
+        <span>App Info</span>
+      </button>
+    </div>
+
+    <!-- Horizontal 30-Day Quick Navigator -->
+    <div class="max-w-3xl mx-auto mt-3">
+      <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1.5 px-1">
+        <span id="phaseBadge" class="font-semibold text-yellow-400">Phase 1: Joint-Safe Foundation & Core Activation</span>
+        <span>Target: <strong class="text-yellow-300">8,000+ Steps/Day</strong></span>
+      </div>
+      <div id="dayStrip" class="flex gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- TAB 1: DASHBOARD (Comparison + Daily Accountability Checklist + Biometrics) -->
+    <section id="tab-dashboard" class="space-y-5">
+
+      <!-- Daily Honesty & Accountability Checklist Card -->
+      <div class="oneui-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-yellow-400">Daily Accountability Checklist</span>
+            <h2 class="text-xl font-bold text-white mt-0.5" id="checklistHeading">Day 1 Mission Log</h2>
+          </div>
+          <div class="text-right">
+            <div id="dailyScoreBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900 border border-yellow-500/30 text-xs font-bold text-yellow-400">
+              <i class="fa-solid fa-bolt"></i> 0/3 Complete
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. Step Count 8000+ Goal -->
+        <div class="p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800/90 mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2.5">
+              <div id="stepIconBox" class="w-9 h-9 rounded-xl bg-yellow-400/15 text-yellow-400 flex items-center justify-center">
+                <i class="fa-solid fa-shoe-prints"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white" id="stepTargetHeading">Daily Step Target (8,000 Min)</h3>
+                <p class="text-xs text-zinc-400">Low-impact fat oxidation for 95kg frame</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span id="stepCountDisplay" class="text-base font-extrabold text-yellow-400">0</span>
+              <span class="text-xs text-zinc-500" id="stepTargetDenom">/ 8,000</span>
+            </div>
+          </div>
+
+          <input type="range" id="stepSlider" min="0" max="15000" step="250" value="0" class="w-full my-2" oninput="updateSteps(this.value)" />
+
+          <div class="flex items-center justify-between mt-2">
+            <div class="flex gap-1.5">
+              <button onclick="addSteps(1000)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200">+1,000</button>
+              <button onclick="setStepsGoal()" class="px-2.5 py-1 rounded-lg bg-yellow-400/15 hover:bg-yellow-400/25 text-xs font-bold text-yellow-300 border border-yellow-400/35">Hit 8,000 ✓</button>
+            </div>
+            <span id="stepStatusText" class="text-xs font-medium text-amber-400">8,000 steps remaining</span>
+          </div>
+        </div>
+
+        <!-- 2. Calisthenics Workout Completion Check -->
+        <label class="flex items-center justify-between p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800/90 mb-3 cursor-pointer hover:border-yellow-500/35 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-yellow-400/15 text-yellow-400 flex items-center justify-center">
+              <i class="fa-solid fa-person-running"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Home Calisthenics & Core Routine</h3>
+              <p class="text-xs text-zinc-400" id="workoutSummaryText">4 joint-safe movements • Phase 1</p>
+            </div>
+          </div>
+          <input type="checkbox" id="chkWorkout" onchange="toggleChecklistItem('workout', this.checked)" class="w-6 h-6 rounded-lg accent-yellow-400 cursor-pointer" />
+        </label>
+
+        <!-- 3. Clean Dinner-Only Meal Compliance Check -->
+        <label class="flex items-center justify-between p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800/90 cursor-pointer hover:border-yellow-500/35 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i class="fa-solid fa-bowl-food"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Clean High-Protein Dinner Followed</h3>
+              <p class="text-xs text-zinc-400" id="dinnerSummaryText">Zero sugar • High fiber & lean protein</p>
+            </div>
+          </div>
+          <input type="checkbox" id="chkDinner" onchange="toggleChecklistItem('dinner', this.checked)" class="w-6 h-6 rounded-lg accent-yellow-400 cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- Existing Situation vs. Planned 30-Day Finished Situation Dashboard -->
+      <div class="oneui-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-yellow-400">30-Day Transformation Roadmap</span>
+            <h2 class="text-lg font-bold text-white">Existing Baseline vs. Day 30 Six-Pack Target</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-yellow-400/15 text-yellow-300 border border-yellow-400/35">
+              <span id="daysCompletedCount">0</span>/30 Days Logged
+            </span>
+            <button onclick="resetChallengeProgress()" title="Reset Challenge back to Day 1" class="px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-semibold text-zinc-300 hover:text-yellow-400 transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i>Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Comparison Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <!-- Existing Situation (Day 1) -->
+          <div class="p-4 rounded-2xl bg-zinc-950/95 border border-zinc-800 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Existing (Day 1)</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 font-semibold" id="dashStartBmi">BMI 32.1</span>
+            </div>
+            <div class="flex items-end gap-3 my-2">
+              <!-- Compact SVG Body Silhouette: Current -->
+              <svg viewBox="0 0 64 110" class="w-12 h-20 shrink-0">
+                <circle cx="32" cy="14" r="9" fill="#71717a"/>
+                <path d="M18 28 C14 45, 13 62, 19 74 L22 104 L29 104 L31 74 L33 74 L35 104 L42 104 L45 74 C51 62, 50 45, 46 28 Z" fill="#3f3f46"/>
+                <ellipse cx="32" cy="54" rx="14" ry="12" fill="#f43f5e" fill-opacity="0.35"/>
+              </svg>
+              <div class="space-y-1 text-xs">
+                <p class="text-zinc-300">Weight: <strong class="text-white text-sm" id="dashStartWeight">95.0 kg</strong></p>
+                <p class="text-zinc-300">Est. Body Fat: <strong class="text-rose-400" id="dashStartFat">31.5%</strong></p>
+                <p class="text-zinc-300">Core Status: <span class="text-zinc-400">Day 1 starting baseline</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Planned Finished Situation (Day 30) -->
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-yellow-500/15 via-amber-500/5 to-zinc-950 border border-yellow-400/50 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Planned (Day 30)</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300 font-bold">Lean & Defined</span>
+            </div>
+            <div class="flex items-end gap-3 my-2">
+              <!-- Compact SVG Body Silhouette: Athletic V-Taper + Gold 6-Pack -->
+              <svg viewBox="0 0 64 110" class="w-12 h-20 shrink-0">
+                <circle cx="32" cy="14" r="9" fill="#FACC15"/>
+                <path d="M15 27 L49 27 L42 68 L41 104 L34 104 L32 72 L30 104 L23 104 L22 68 Z" fill="#CA8A04"/>
+                <!-- Six-pack ab lines -->
+                <rect x="27" y="38" width="4" height="5" rx="1" fill="#FEF08A"/>
+                <rect x="33" y="38" width="4" height="5" rx="1" fill="#FEF08A"/>
+                <rect x="27" y="45" width="4" height="5" rx="1" fill="#FEF08A"/>
+                <rect x="33" y="45" width="4" height="5" rx="1" fill="#FEF08A"/>
+                <rect x="27" y="52" width="4" height="5" rx="1" fill="#FEF08A"/>
+                <rect x="33" y="52" width="4" height="5" rx="1" fill="#FEF08A"/>
+              </svg>
+              <div class="space-y-1 text-xs">
+                <p class="text-zinc-200">Target Weight: <strong class="text-yellow-400 text-sm" id="dashTargetWeight">89.2 kg (-5.8kg)</strong></p>
+                <p class="text-zinc-200">Target Body Fat: <strong class="text-yellow-300" id="dashTargetFat">26.2% (-5.3%)</strong></p>
+                <p class="text-zinc-200">Core Status: <span class="text-yellow-100">Tight waist, visible upper abs</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 30-Day Progress Bar & Trajectory -->
+        <div class="p-3.5 rounded-2xl bg-zinc-950/90 border border-zinc-800">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-zinc-400">30-Day Consistency Progress</span>
+            <span class="font-bold text-yellow-400" id="overallProgressPct">0% (0/30 Days Complete)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-zinc-900 overflow-hidden border border-zinc-800">
+            <div id="overallProgressBar" class="h-full bg-gradient-to-r from-amber-600 via-yellow-400 to-yellow-200 rounded-full transition-all duration-500" style="width: 4%;"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-zinc-800/80 text-center">
+            <div>
+              <p class="text-[11px] text-zinc-400">Step Floor</p>
+              <p class="text-sm font-bold text-white" id="dashStepFloor">8,000+ / day</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-zinc-400">30-Day Deficit</p>
+              <p class="text-sm font-bold text-yellow-400">-650 kcal/d</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-zinc-400">Joint Impact Load</p>
+              <p class="text-sm font-bold text-amber-300">Low / Safe</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Biometric Profile & Tanita PDF Report Uploader -->
+      <div class="oneui-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-yellow-400">AI Biometric Calibration</span>
+            <h2 class="text-lg font-bold text-white">Height, Weight & Tanita Report</h2>
+          </div>
+          <button onclick="recalibrateAI()" class="px-3 py-1.5 rounded-xl bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/40 text-xs font-bold text-yellow-300">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Recalibrate AI
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+          <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800">
+            <label class="block text-[11px] text-zinc-400 mb-1">Height (cm)</label>
+            <input type="number" id="inputHeight" value="172" class="w-full bg-transparent text-base font-bold text-white focus:outline-none" />
+          </div>
+          <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800">
+            <label class="block text-[11px] text-zinc-400 mb-1">Weight (kg)</label>
+            <input type="number" id="inputWeight" value="95" step="0.1" class="w-full bg-transparent text-base font-bold text-white focus:outline-none" />
+          </div>
+          <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800">
+            <label class="block text-[11px] text-zinc-400 mb-1">Body Fat %</label>
+            <input type="number" id="inputBodyFat" value="31.5" step="0.1" class="w-full bg-transparent text-base font-bold text-yellow-400 focus:outline-none" />
+          </div>
+          <div class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800">
+            <label class="block text-[11px] text-zinc-400 mb-1">Visceral Fat</label>
+            <input type="number" id="inputVisceral" value="14" class="w-full bg-transparent text-base font-bold text-amber-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Tanita PDF Upload Dropzone -->
+        <label for="tanitaUpload" class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl border-2 border-dashed border-zinc-700 hover:border-yellow-400/70 bg-zinc-950/70 cursor-pointer transition">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-yellow-400/15 text-yellow-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-file-pdf text-lg"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-white" id="tanitaFileName">Upload Tanita / Health Instrument PDF</p>
+              <p class="text-xs text-zinc-400">AI extracts Muscle Mass, BMR & Visceral Fat to adjust ab intensity</p>
+            </div>
+          </div>
+          <span class="px-3.5 py-2 rounded-xl bg-yellow-400 text-xs font-extrabold text-zinc-950 shrink-0">Select PDF</span>
+          <input type="file" id="tanitaUpload" accept=".pdf,.png,.jpg,.jpeg,.csv" class="hidden" onchange="handleTanitaUpload(event)" />
+        </label>
+
+        <!-- AI Prescription Insight Box -->
+        <div id="aiPrescriptionBox" class="mt-3 p-3.5 rounded-2xl bg-yellow-400/10 border border-yellow-400/25 text-xs text-zinc-200 leading-relaxed">
+          <strong class="text-yellow-400"><i class="fa-solid fa-robot mr-1"></i> AI Biometric Prescription (172cm / 95kg):</strong> Because your current load is 95kg (BMI 32.1), high-impact jumping and weighted sit-ups are replaced with <strong>controlled isometric planks, dead-bugs, elevated mountain climbers, and hollow-body progressions</strong> to protect your lumbar spine and wrists while maximizing deep transverse abdominis fat burn.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 30-DAY CALISTHENICS & REAL HUMAN MOVEMENT DEMOS -->
+    <section id="tab-workout" class="hidden space-y-4">
+      <div class="oneui-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-yellow-400" id="workoutPhaseLabel">Phase 2 • Core & Metabolic Burn</span>
+            <h2 class="text-xl font-extrabold text-white" id="workoutDayTitle">Day 9: Deep Core & Oblique Ignition</h2>
+          </div>
+          <button onclick="markAllExercisesDone()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-zinc-950 text-xs font-extrabold shadow-lg shadow-yellow-500/20 transition">
+            <i class="fa-solid fa-check-double mr-1"></i> Complete Day
+          </button>
+        </div>
+
+        <div class="mb-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs text-zinc-200 leading-relaxed">
+          <strong class="text-amber-300"><i class="fa-solid fa-dharmachakra mr-1"></i>Equipment: Dual-Wheel Elbow-Support Ab Roller</strong><br />
+          Always kneel on a mat or folded towel. Week 1–2: half rollouts • Week 2–3: full rollouts, diagonal obliques from Day 16 • Week 4: pause rollouts. Stop any set the moment your lower back starts to sag.
+        </div>
+
+        <p class="text-xs text-zinc-400 mb-4">
+          Each exercise includes a <strong class="text-yellow-400">live real-time human biomechanical animation</strong>. Tap <em>"Human Demo"</em> on any move for tempo cues & posture checkpoints.
+        </p>
+
+        <!-- Exercise List with Embedded Live Animated Human Figures -->
+        <div id="exerciseListContainer" class="space-y-4">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 30-DAY CLEAN DINNER-ONLY MEAL PLAN -->
+    <section id="tab-dinner" class="hidden space-y-4">
+      <div class="oneui-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-yellow-400">Evening Fat-Loss Nutrition</span>
+            <h2 class="text-xl font-extrabold text-white" id="dinnerDayHeader">Day 1 Clean Dinner Plan</h2>
+          </div>
+          <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-yellow-400/15 border border-yellow-400/35 cursor-pointer">
+            <input type="checkbox" id="chkDinnerTab" onchange="toggleChecklistItem('dinner', this.checked)" class="w-4 h-4 accent-yellow-400" />
+            <span class="text-xs font-bold text-yellow-300">Eaten ✓</span>
+          </label>
+        </div>
+
+        <p class="text-xs text-zinc-400 mb-4">
+          Designed specifically for a <strong class="text-zinc-200">172cm / 95kg evening metabolic reset</strong>: high lean protein, Sri Lankan-friendly clean greens & fish/chicken bowls, healthy fats, and zero refined carbs/sugar so overnight insulin stays low for abdominal fat mobilization.
+        </p>
+
+        <!-- Featured Selected Day Dinner Card -->
+        <div id="featuredDinnerCard" class="p-5 rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-950 border border-yellow-400/35 mb-5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Quick Browse All 30 Dinners -->
+        <h3 class="text-sm font-bold text-zinc-300 mb-2.5">Full 30-Day Dinner Schedule (Tap any day to inspect)</h3>
+        <div id="allDinnersList" class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Samsung Galaxy Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#08080A]/95 backdrop-blur-xl border-t border-yellow-500/20 px-4 py-2">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 gap-2">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center py-1.5 rounded-2xl bg-yellow-400/15 text-yellow-400 font-bold text-xs transition">
+        <i class="fa-solid fa-chart-pie text-base mb-0.5"></i>
+        <span>Dashboard</span>
+      </button>
+      <button onclick="switchTab('workout')" id="nav-workout" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-white font-semibold text-xs transition">
+        <i class="fa-solid fa-person-running text-base mb-0.5"></i>
+        <span>Calisthenics</span>
+      </button>
+      <button onclick="switchTab('dinner')" id="nav-dinner" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-white font-semibold text-xs transition">
+        <i class="fa-solid fa-utensils text-base mb-0.5"></i>
+        <span>Dinner Plan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL 1: REAL HUMAN MOVEMENT FULL DEMO MODAL -->
+  <div id="humanDemoModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="oneui-card w-full max-w-lg p-5 border border-yellow-400/45 relative animate-fadeIn">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300">Real Human Movement Guide</span>
+          <h3 id="modalExTitle" class="text-lg font-extrabold text-white mt-1">Exercise Name</h3>
+        </div>
+        <button onclick="closeHumanDemoModal()" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Large Interactive Human Kinematic Canvas -->
+      <div class="relative rounded-2xl bg-[#060608] border border-zinc-800 p-3 flex flex-col items-center justify-center">
+        <canvas id="modalHumanCanvas" class="w-full h-56 rounded-xl"></canvas>
+        <div class="w-full flex items-center justify-between mt-2 px-2">
+          <span id="modalPhaseIndicator" class="text-xs font-bold text-yellow-400 uppercase tracking-wider">Phase: Controlled Eccentric</span>
+          <span id="modalTargetMuscles" class="text-[11px] text-zinc-400">Target: Rectus Abdominis & Core</span>
+        </div>
+      </div>
+
+      <!-- Step-by-step Biomechanical Cues -->
+      <div class="mt-4 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-zinc-300">
+          <span id="modalSetsReps" class="text-yellow-400">3 Sets × 12 Reps • 45s Rest</span>
+          <span>Tempo: 2s Down • 1s Hold • 1s Up</span>
+        </div>
+        <ul id="modalFormSteps" class="space-y-1.5 text-xs text-zinc-300 bg-zinc-950/90 p-3.5 rounded-2xl border border-zinc-800">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <button onclick="closeHumanDemoModal()" class="w-full mt-4 py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-zinc-950 font-extrabold text-sm transition">
+        Got It — Back to Workout
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SAMSUNG APK INSTALL GUIDE & ADVANCED AI MASTER PROMPT -->
+  <div id="appGuideModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="oneui-card w-full max-w-xl max-h-[88vh] overflow-y-auto p-5 border border-yellow-500/35">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <i class="fa-brands fa-android text-yellow-400 text-xl"></i>
+          <h3 class="text-lg font-extrabold text-white">Samsung APK Setup & AI Master Prompt</h3>
+        </div>
+        <button onclick="closeAppGuideModal()" class="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Section A: Install on Samsung Galaxy -->
+      <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 mb-4 space-y-2">
+        <h4 class="text-sm font-bold text-yellow-400">1. Run as an App / Generate Android APK for Samsung</h4>
+        <ol class="list-decimal list-inside text-xs text-zinc-300 space-y-1.5 leading-relaxed">
+          <li><strong>Native Android app (this project):</strong> CoreSculpt 30 ships as a native Android Studio project. Your progress is saved on the phone and the app works offline.</li>
+          <li><strong>Build the APK online (no PC tools):</strong> Push the project to GitHub → open <strong>Actions → Build Android APK → Run workflow</strong> → download <strong>CoreSculpt30-apk</strong> → install <code>app-debug.apk</code> on your Samsung (allow "Install unknown apps").</li>
+          <li><strong>Or with Android Studio:</strong> Open the project folder → <strong>Build → Build APK(s)</strong>.</li>
+        </ol>
+      </div>
+
+      <!-- Section B: Upgraded Advanced AI Master Prompt -->
+      <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-amber-400">2. Upgraded Advanced AI System Prompt</h4>
+          <button onclick="copyMasterPrompt()" class="px-3 py-1 rounded-lg bg-yellow-400/20 hover:bg-yellow-400/30 text-yellow-300 text-xs font-bold border border-yellow-400/40">
+            <i class="fa-regular fa-copy mr-1"></i> Copy Prompt
+          </button>
+        </div>
+        <textarea id="masterPromptText" readonly rows="8" class="w-full p-3 rounded-xl bg-black border border-zinc-800 text-[11px] text-zinc-300 font-mono leading-relaxed focus:outline-none">Act as a Senior Mobile Fitness Architect, Certified Calisthenics Specialist, and Clinical Sports Nutritionist. Build a mobile-first, high-contrast Black-to-Yellow Samsung One UI-styled 30-Day Six-Pack & Body Recomposition App tailored to the user's exact anthropometrics (Height: 172cm, Weight: 95kg, BMI: 32.1) and optional Tanita Body Composition PDF uploads.
+Core Directives:
+1. Biomechanical Calibration: Scale calisthenics movements to protect wrists and lower back at 95kg while maximizing core recruitment (Dead Bugs, Plank Variations, Mountain Climbers, Hollow Holds, Russian Twists) plus a progressive dual-wheel elbow-support ab roller track (half rollouts → full rollouts → diagonal oblique rollouts → 2-second pause rollouts).
+2. Real Human Movement Demos: Render animated anatomical/kinematic human movement demonstrations with phase-by-phase breathing cues and posture checkpoints for every movement.
+3. Existing vs. Target Dashboard: Compare Day 1 baseline metrics against Day 30 projected fat-loss milestones.
+4. Daily Honesty Checklist: Track 8,000+ minimum daily steps, daily calisthenics completion, and 30 distinct, clean, high-protein, low-glycemic dinner-only meal plans.</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & PERSISTENT STORAGE (Clean 30-Day Start)
+    // =========================================================================
+    const STORAGE_KEY = 'coresculpt30_clean_v1';
+    const START_DAY = 1;
+    const END_DAY = 30;
+    const TOTAL_WINDOW_DAYS = 30;
+
+    function createFreshDaysMap() {
+      const map = {};
+      for (let d = START_DAY; d <= END_DAY; d++) {
+        map[d] = {
+          steps: 0,
+          workout: false,
+          dinner: false,
+          completedExercises: {}
+        };
+      }
+      return map;
+    }
+
+    const defaultState = {
+      height: 172,
+      weight: 95.0,
+      bodyFat: 31.5,
+      visceralFat: 14,
+      selectedDay: 1,
+      days: createFreshDaysMap()
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        const mergedDays = createFreshDaysMap();
+        for (let d = START_DAY; d <= END_DAY; d++) {
+          if (parsed.days && parsed.days[d]) {
+            mergedDays[d] = { ...mergedDays[d], ...parsed.days[d] };
+          }
+        }
+        const validSelected = (parsed.selectedDay >= START_DAY && parsed.selectedDay <= END_DAY)
+          ? parsed.selectedDay
+          : START_DAY;
+        return { ...defaultState, ...parsed, selectedDay: validSelected, days: mergedDays };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Storage unavailable', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. CALISTHENICS EXERCISE DATABASE WITH BIOMECHANICAL KINEMATICS
+    // =========================================================================
+    const EXERCISE_LIBRARY = {
+      dead_bug: {
+        id: 'dead_bug',
+        name: 'Controlled Dead Bug Hold & Reach',
+        muscles: 'Transverse Abdominis & Lower Abs',
+        setsReps: '3 Sets × 12 Alternating Reps',
+        jointNote: 'Zero lower-back strain • Ideal for 95kg core foundation',
+        motionType: 'dead_bug',
+        cues: [
+          'Press your lower back flat into the mat—leave zero gap under your spine.',
+          'Exhale slowly as you extend your right arm overhead and left heel 3 inches off the floor.',
+          'Inhale to return to center with ribs tucked down, then switch sides.'
+        ]
+      },
+      forearm_plank: {
+        id: 'forearm_plank',
+        name: 'Posterior-Tilt Forearm Plank',
+        muscles: 'Deep Core, Rectus Abdominis & Shoulders',
+        setsReps: '3 Sets × 35–45 Sec Hold',
+        jointNote: 'Wrist-free elbow support • Protects joints',
+        motionType: 'plank',
+        cues: [
+          'Stack elbows directly beneath shoulders and squeeze glutes tight.',
+          'Tuck pelvis slightly under (posterior tilt) so your abs shake within 15 seconds.',
+          'Keep neck neutral and breathe steadily through your nose.'
+        ]
+      },
+      incline_climber: {
+        id: 'incline_climber',
+        name: 'Slow-Tempo Mountain Climbers',
+        muscles: 'Lower Abs, Hip Flexors & Cardio Fat Burn',
+        setsReps: '3 Sets × 20 Controlled Reps',
+        jointNote: 'Low-impact metabolic spike without knee/ankle shock',
+        motionType: 'climber',
+        cues: [
+          'Start in a strong high plank with hands gripping the floor.',
+          'Drive one knee smoothly toward your chest while exhaling sharply.',
+          'Avoid bouncing hips up and down; keep torso locked parallel to the floor.'
+        ]
+      },
+      bicycle_crunch: {
+        id: 'bicycle_crunch',
+        name: 'Slow Rotational Bicycle Crunch',
+        muscles: 'Internal/External Obliques & Upper Abs',
+        setsReps: '3 Sets × 16 Slow Reps',
+        jointNote: 'Focus on shoulder rotation rather than pulling the neck',
+        motionType: 'bicycle',
+        cues: [
+          'Support fingertips lightly behind ears—never yank your head forward.',
+          'Rotate your left armpit toward your right knee while extending the left leg.',
+          'Pause for 1 full second at peak contraction on every single rep.'
+        ]
+      },
+      glute_bridge_march: {
+        id: 'glute_bridge_march',
+        name: 'Core-Braced Glute Bridge March',
+        muscles: 'Lower Core, Posterior Chain & Pelvis Stability',
+        setsReps: '3 Sets × 14 Marches',
+        jointNote: 'Decompresses lumbar spine while strengthening core girdle',
+        motionType: 'bridge',
+        cues: [
+          'Lift hips until knees, hips, and shoulders form a straight line.',
+          'Brace abs tight as if preparing for a punch, then lift one foot 4 inches.',
+          'Keep hips completely level—do not let one side drop.'
+        ]
+      },
+      hollow_tuck: {
+        id: 'hollow_tuck',
+        name: 'Hollow-Body Tuck Hold',
+        muscles: 'Full Six-Pack Wall (Upper & Lower Abs)',
+        setsReps: '3 Sets × 25–30 Sec Hold',
+        jointNote: 'Premier calisthenics six-pack sculptor',
+        motionType: 'hollow',
+        cues: [
+          'Lift shoulder blades 2 inches off the mat while keeping lower back glued down.',
+          'Reach arms forward beside hips and hold knees tucked at 90 degrees.',
+          'As strength builds in Weeks 3–4, extend legs slightly further.'
+        ]
+      },
+      russian_twist: {
+        id: 'russian_twist',
+        name: 'Heels-Down Seated Russian Twist',
+        muscles: 'Obliques & Waistline Taper',
+        setsReps: '3 Sets × 20 Twists',
+        jointNote: 'Heels planted removes hip-flexor strain',
+        motionType: 'twist',
+        cues: [
+          'Lean torso back at a 45-degree angle with chest proud and spine long.',
+          'Rotate your ribcage side-to-side, tapping hands beside each hip.',
+          'Exhale on every twist to cinch the waistline.'
+        ]
+      },
+      reverse_crunch: {
+        id: 'reverse_crunch',
+        name: 'Controlled Pelvic Reverse Crunch',
+        muscles: 'Lower Six-Pack (Infra-umbilical Abs)',
+        setsReps: '3 Sets × 12 Reps',
+        jointNote: 'Targets stubborn lower-belly area safely',
+        motionType: 'reverse_crunch',
+        cues: [
+          'Lie flat with palms pressed beside hips for stability.',
+          'Curl your tailbone slightly off the floor using lower abs—not momentum.',
+          'Lower heels slowly over 3 full seconds without arching your back.'
+        ]
+      },
+
+      // ---- Dual-Wheel Elbow-Support Ab Roller progressions ----
+      roller_half: {
+        id: 'roller_half',
+        name: 'Ab Roller: Kneeling Half Rollout',
+        muscles: 'Rectus Abdominis & Transverse Abdominis (Anti-Extension)',
+        setsReps: '3 Sets × 8 Slow Reps',
+        equipment: true,
+        jointNote: 'Elbow pads take all load off the wrists • Short range protects the lower back at 95kg',
+        motionType: 'roller_half',
+        rollRange: 0.5,
+        cues: [
+          'Kneel on a folded towel or knee pad, forearms resting on the elbow pads, hands on the grips.',
+          'Tuck your pelvis and pull your ribs down BEFORE you move — your back stays flat, never sagging.',
+          'Inhale and roll forward only halfway (about 30–40 cm), stopping well before your hips drop.',
+          'Exhale and pull the roller back to your knees using your abs, not by pushing your hips back.'
+        ]
+      },
+      roller_full: {
+        id: 'roller_full',
+        name: 'Ab Roller: Kneeling Full Rollout',
+        muscles: 'Full Six-Pack Wall, Lats & Serratus',
+        setsReps: '3 Sets × 10 Reps',
+        equipment: true,
+        jointNote: 'Go only as far as you can keep a flat back • Use the auto-rebound to assist the return, not to bounce',
+        motionType: 'roller_full',
+        rollRange: 0.9,
+        cues: [
+          'Start kneeling with the roller under your shoulders and glutes squeezed.',
+          'Inhale and roll out slowly over 3 seconds until your body is almost in a straight line from knees to head.',
+          'If your lower back starts to arch, that is your limit — stop there and come back.',
+          'Exhale hard and curl back by crunching your ribs toward your pelvis.'
+        ]
+      },
+      roller_oblique: {
+        id: 'roller_oblique',
+        name: 'Ab Roller: Diagonal Oblique Rollout',
+        muscles: 'Internal & External Obliques, Waistline Taper',
+        setsReps: '3 Sets × 6 Reps per Side',
+        equipment: true,
+        jointNote: 'Shorter range than straight rollouts • Keep hips square to the floor',
+        motionType: 'roller_oblique',
+        rollRange: 0.65,
+        cues: [
+          'Kneel as normal, then aim the roller toward 1 o\'clock (right diagonal).',
+          'Roll out at that angle about two-thirds of your normal range, keeping hips square.',
+          'Exhale and pull back on the same line, feeling your side abs do the work.',
+          'Finish all reps on one side, then switch to 11 o\'clock (left diagonal).'
+        ]
+      },
+      roller_pause: {
+        id: 'roller_pause',
+        name: 'Ab Roller: 2-Second Pause Rollout',
+        muscles: 'Deep Core Time-Under-Tension & Rectus Abdominis',
+        setsReps: '3 Sets × 10 Reps (2s Hold at Full Reach)',
+        equipment: true,
+        jointNote: 'Peak-phase finisher • Stop the set the moment your back loses its flat position',
+        motionType: 'roller_pause',
+        rollRange: 0.9,
+        cues: [
+          'Roll out slowly to your strongest flat-back range.',
+          'Freeze there for a full 2-second count — breathe shallow, keep ribs down and glutes tight.',
+          'Exhale and drag the roller back with your abs.',
+          'Quality over quantity: 6 perfect reps beat 10 sloppy ones.'
+        ]
+      }
+    };
+
+    // Returns a copy of an exercise with day-specific sets/reps
+    function withDose(ex, setsReps) {
+      return { ...ex, setsReps };
+    }
+
+    // Generate progressive 30-day workout schedule tailored to 172cm / 95kg
+    function getWorkoutForDay(day) {
+      if (day <= 10) {
+        return {
+          phase: 'Phase 1 • Joint-Safe Foundation & Core Activation',
+          title: `Day ${day}: Foundation & Spine-Safe Core`,
+          exercises: [
+            EXERCISE_LIBRARY.dead_bug,
+            // Ab roller intro: days 1-5 learn the pattern, days 6-10 add volume
+            withDose(EXERCISE_LIBRARY.roller_half, day <= 5 ? '3 Sets × 6 Slow Reps' : '3 Sets × 8 Slow Reps'),
+            EXERCISE_LIBRARY.glute_bridge_march,
+            EXERCISE_LIBRARY.forearm_plank,
+            EXERCISE_LIBRARY.russian_twist
+          ]
+        };
+      } else if (day <= 20) {
+        const exercises = [
+          EXERCISE_LIBRARY.dead_bug,
+          withDose(EXERCISE_LIBRARY.roller_full, day <= 15 ? '3 Sets × 8 Reps' : '3 Sets × 10 Reps'),
+          EXERCISE_LIBRARY.hollow_tuck,
+          EXERCISE_LIBRARY.incline_climber,
+          EXERCISE_LIBRARY.bicycle_crunch,
+          EXERCISE_LIBRARY.forearm_plank
+        ];
+        // Oblique rollouts unlock in the second half of Phase 2
+        if (day >= 16) exercises.splice(2, 0, withDose(EXERCISE_LIBRARY.roller_oblique, '2 Sets × 5 Reps per Side'));
+        return {
+          phase: 'Phase 2 • Core Consolidation & Metabolic Conditioning',
+          title: `Day ${day}: Deep Core & Oblique Ignition`,
+          exercises
+        };
+      } else {
+        return {
+          phase: 'Phase 3 • Peak Definition & Six-Pack Endurance',
+          title: `Day ${day}: Peak Six-Pack & Endurance Shred`,
+          exercises: [
+            withDose(EXERCISE_LIBRARY.roller_pause, day <= 25 ? '3 Sets × 8 Reps (2s Hold at Full Reach)' : '3 Sets × 10 Reps (2s Hold at Full Reach)'),
+            withDose(EXERCISE_LIBRARY.roller_oblique, '3 Sets × 6 Reps per Side'),
+            EXERCISE_LIBRARY.hollow_tuck,
+            EXERCISE_LIBRARY.reverse_crunch,
+            EXERCISE_LIBRARY.incline_climber,
+            EXERCISE_LIBRARY.bicycle_crunch,
+            EXERCISE_LIBRARY.russian_twist,
+            EXERCISE_LIBRARY.forearm_plank
+          ]
+        };
+      }
+    }
+
+    // =========================================================================
+    // 3. 30-DAY CLEAN DINNER-ONLY MEAL PLAN DATABASE
+    // =========================================================================
+    const DINNER_PLAN_30 = [
+      { day: 1, title: 'Lemon-Herb Air-Fried Chicken Breast & Steamed Broccoli', kcal: 440, protein: '48g', carbs: '14g', fat: '18g', prep: '18 mins', ingredients: '200g skinless chicken breast, 1.5 cups steamed broccoli, 1 tsp extra virgin olive oil, fresh lime, garlic & black pepper.', benefit: 'High thermic protein kickstarts overnight fat oxidation with minimal insulin spike.' },
+      { day: 2, title: 'Grilled Seer Fish (Thora) with Gotukola & Carrot Sambol', kcal: 420, protein: '44g', carbs: '12g', fat: '20g', prep: '15 mins', ingredients: '180g grilled seer fish fillet, 1 cup fresh Gotukola greens, grated carrot, red onion, lime juice, pinch of salt.', benefit: 'Omega-3 fatty acids reduce visceral inflammation while fiber keeps you full.' },
+      { day: 3, title: '4-Egg White + 1 Whole Egg Spinach & Mushroom Omelette', kcal: 360, protein: '36g', carbs: '9g', fat: '17g', prep: '12 mins', ingredients: '4 egg whites + 1 whole egg, 1 cup baby spinach, sliced mushrooms, turmeric, cracked pepper, side cucumber slices.', benefit: 'Ultra-lean evening protein repair without heavy digestive load before sleep.' },
+      { day: 4, title: 'Garlic Pepper Chicken Tenders & Crunchy Cabbage-Carrot Slaw', kcal: 450, protein: '47g', carbs: '16g', fat: '19g', prep: '20 mins', ingredients: '200g air-fried chicken tenders, 1.5 cups shredded purple & green cabbage, grated carrot, apple cider vinegar & olive oil dressing.', benefit: 'High-volume cruciferous fiber curbs late-night cravings effortlessly.' },
+      { day: 5, title: 'Tandoori Spiced Grilled Prawns & Zucchini Ribbons', kcal: 390, protein: '42g', carbs: '13g', fat: '16g', prep: '15 mins', ingredients: '200g tiger prawns marinated in yogurt, cumin & paprika, sautéed zucchini ribbons, fresh coriander & lime.', benefit: 'Zero-starch dinner accelerates glycogen depletion for abdominal fat loss.' },
+      { day: 6, title: 'Pan-Seared Chicken Breast with Roasted Cauliflower & Green Beans', kcal: 435, protein: '48g', carbs: '15g', fat: '17g', prep: '20 mins', ingredients: '200g chicken breast, 1 cup roasted cauliflower florets, 1/2 cup steamed green beans, oregano, 1 tsp olive oil.', benefit: 'Sustained amino acid release preserves lean muscle during weight loss.' },
+      { day: 7, title: 'Clear Ginger-Garlic Chicken & Bok Choy Bone Broth Bowl', kcal: 380, protein: '40g', carbs: '11g', fat: '15g', prep: '18 mins', ingredients: '170g shredded poached chicken, bok choy, crushed ginger, spring onions, chili flakes, clear chicken broth.', benefit: 'Warm, hydrating Week 1 recovery meal that reduces water retention.' },
+      { day: 8, title: 'Baked Tuna Steak with Avocado & Cucumber-Tomato Salad', kcal: 455, protein: '46g', carbs: '12g', fat: '22g', prep: '16 mins', ingredients: '180g yellowfin tuna steak, 1/4 sliced avocado, diced cucumber, cherry tomatoes, lemon zest & black pepper.', benefit: 'Monounsaturated fats support healthy testosterone & fat metabolism.' },
+      { day: 9, title: 'Air-Fried Paprika Chicken & Warm Shredded Cabbage-Kale Stir', kcal: 430, protein: '49g', carbs: '15g', fat: '17g', prep: '18 mins', ingredients: '200g smoked-paprika chicken breast, 1.5 cups shredded cabbage & kale, garlic cloves, 1 tsp olive oil, squeeze of lime.', benefit: 'Day 9 Metabolic Booster: High protein-to-calorie ratio targets stubborn midsection fat.' },
+      { day: 10, title: 'Grilled Chicken Skewers with Mint Yogurt & Bell Pepper Salad', kcal: 440, protein: '46g', carbs: '14g', fat: '18g', prep: '20 mins', ingredients: '190g chicken breast cubes, grilled bell peppers & onions, 2 tbsp low-fat mint-cucumber yogurt dip.', benefit: 'Probiotics from yogurt improve gut motility and reduce bloating.' },
+      { day: 11, title: 'Steamed White Fish with Ginger, Soy & Stir-Fried Green Beans', kcal: 395, protein: '43g', carbs: '13g', fat: '16g', prep: '15 mins', ingredients: '200g barramundi/cod fillet, julienned ginger, 1 tsp low-sodium soy sauce, 1.5 cups garlic green beans.', benefit: 'Light, clean evening dinner ideal for deep restorative sleep.' },
+      { day: 12, title: 'Scrambled Egg Whites, Smoked Chicken & Wilted Greens', kcal: 410, protein: '47g', carbs: '10g', fat: '17g', prep: '12 mins', ingredients: '4 egg whites, 100g diced grilled chicken breast, 1.5 cups sautéed spinach/kale, black pepper.', benefit: 'Double-protein combination maximizes satiety hormones overnight.' },
+      { day: 13, title: 'Cumin-Lime Grilled Chicken & Roasted Asparagus / Okra', kcal: 425, protein: '48g', carbs: '14g', fat: '17g', prep: '18 mins', ingredients: '200g cumin-rubbed chicken breast, 1.5 cups roasted okra or asparagus, lemon juice, sea salt.', benefit: 'Soluble fiber slows digestion and stabilizes overnight blood glucose.' },
+      { day: 14, title: 'Mediterranean Grilled Salmon & Lemon Rocket Salad', kcal: 480, protein: '42g', carbs: '10g', fat: '28g', prep: '16 mins', ingredients: '170g grilled salmon fillet, 2 cups rocket/lettuce leaves, cherry tomatoes, olives, lemon vinaigrette.', benefit: 'End of Week 2 anti-inflammatory feast to recharge joints and muscles.' },
+      { day: 15, title: 'Black Pepper Chicken Breast & Steamed Broccoli-Carrot Medley', kcal: 430, protein: '48g', carbs: '16g', fat: '16g', prep: '18 mins', ingredients: '200g crushed black pepper chicken, 1 cup broccoli, 1/2 cup steamed carrots, 1 tsp olive oil.', benefit: 'Piperine in black pepper enhances nutrient absorption and thermogenesis.' },
+      { day: 16, title: 'Garlic-Chili Grilled Prawns over Crunchy Cabbage Slaw', kcal: 400, protein: '43g', carbs: '14g', fat: '16g', prep: '15 mins', ingredients: '210g garlic-chili prawns, 2 cups finely shredded cabbage, grated carrot, lime & coriander dressing.', benefit: 'Low-calorie, high-volume dinner for Phase 3 abdominal definition.' },
+      { day: 17, title: 'Herb-Crusted Chicken Breast & Zucchini-Bell Pepper Skillet', kcal: 435, protein: '48g', carbs: '15g', fat: '17g', prep: '18 mins', ingredients: '200g rosemary-thyme chicken breast, sautéed zucchini, red & yellow bell peppers, garlic.', benefit: 'Rich in potassium and antioxidants to flush excess sodium.' },
+      { day: 18, title: 'Grilled Mackerel / Seer Fish & Spicy Gotukola-Onion Salad', kcal: 445, protein: '44g', carbs: '11g', fat: '22g', prep: '15 mins', ingredients: '180g grilled fish, fresh Gotukola leaves, sliced red onion, green chili, lime juice.', benefit: 'Clean local superfood greens paired with high-bioavailability marine protein.' },
+      { day: 19, title: '5-Egg White Veggie Frittata & Side Cucumber-Mint Salad', kcal: 375, protein: '38g', carbs: '12g', fat: '16g', prep: '15 mins', ingredients: '5 egg whites + 1 yolk, diced bell peppers, spinach, onions, side cucumber & mint salad.', benefit: 'Keeps evening calories under 380 kcal while preserving full muscle recovery.' },
+      { day: 20, title: 'Turmeric-Ginger Air-Fried Chicken & Cauliflower "Rice" Stir', kcal: 430, protein: '48g', carbs: '15g', fat: '17g', prep: '20 mins', ingredients: '200g turmeric-marinated chicken breast, 1.5 cups riced cauliflower sautéed with peas & spring onions.', benefit: 'Gives the satisfaction of a rice bowl with 80% fewer carbs.' },
+      { day: 21, title: 'Lemon-Garlic Grilled Chicken & Warm Spinach-Mushroom Bowl', kcal: 425, protein: '48g', carbs: '12g', fat: '18g', prep: '16 mins', ingredients: '200g lemon chicken, 2 cups wilted spinach, sautéed button mushrooms, cracked black pepper.', benefit: 'Week 3 milestone meal packed with iron, magnesium, and lean protein.' },
+      { day: 22, title: 'Grilled Tuna & Crunchy Cabbage, Carrot & Radish Slaw', kcal: 420, protein: '47g', carbs: '14g', fat: '16g', prep: '15 mins', ingredients: '190g grilled tuna fillet, shredded cabbage, carrot, radish, lime & olive oil dressing.', benefit: 'Entering Phase 4 shred: crisp, clean, zero-bloating ingredients.' },
+      { day: 23, title: 'Cajun Spiced Chicken Breast & Steamed Green Beans + Broccoli', kcal: 435, protein: '49g', carbs: '15g', fat: '17g', prep: '18 mins', ingredients: '200g Cajun-spiced air-fried chicken, 1 cup broccoli, 1 cup green beans, 1 tsp olive oil.', benefit: 'Capsaicin spices gently elevate overnight resting metabolic rate.' },
+      { day: 24, title: 'Poached Chicken & Ginger-Scallion Clear Vegetable Soup', kcal: 385, protein: '44g', carbs: '12g', fat: '15g', prep: '18 mins', ingredients: '190g sliced poached chicken breast, cabbage strips, bok choy, ginger, garlic broth.', benefit: 'Ultra-light digestive load tightens waist appearance by morning.' },
+      { day: 25, title: 'Grilled Prawns & Warm Garlic Kale / Spinach Sauté', kcal: 390, protein: '43g', carbs: '11g', fat: '16g', prep: '14 mins', ingredients: '210g grilled prawns, 2 cups garlic-sautéed kale & spinach, lemon wedges.', benefit: 'Leanest possible protein source to reveal upper abdominal separation.' },
+      { day: 26, title: 'Rosemary Air-Fried Chicken Breast & Roasted Zucchini', kcal: 425, protein: '48g', carbs: '13g', fat: '17g', prep: '18 mins', ingredients: '200g rosemary chicken breast, 1.5 cups roasted zucchini rounds, sea salt, olive oil mist.', benefit: 'Zero refined carbs ensures steady overnight lipolysis (fat burning).' },
+      { day: 27, title: 'Baked Seer Fish with Steamed Broccoli & Lemon-Herb Drizzle', kcal: 430, protein: '45g', carbs: '12g', fat: '19g', prep: '16 mins', ingredients: '190g baked seer fish, 1.5 cups steamed broccoli, fresh parsley, lemon & 1 tsp olive oil.', benefit: 'Clean omega-3s keep skin tight and inflammation low.' },
+      { day: 28, title: '4-Egg White & Grilled Chicken Strip Power Salad', kcal: 410, protein: '50g', carbs: '11g', fat: '16g', prep: '14 mins', ingredients: '130g grilled chicken strips, 4 boiled egg whites, crisp lettuce, cucumber, apple cider vinaigrette.', benefit: '50g pure protein to harden muscle tone in the final 3 days.' },
+      { day: 29, title: 'Garlic-Lime Chicken Breast & Steamed Asparagus / Green Beans', kcal: 420, protein: '48g', carbs: '12g', fat: '17g', prep: '16 mins', ingredients: '200g garlic-lime chicken breast, 1.5 cups steamed green beans, black pepper.', benefit: 'Natural diuretic vegetables eliminate subcutaneous water retention.' },
+      { day: 30, title: 'Day 30 Victory Feast: Grilled Salmon / Chicken & Avocado Greens', kcal: 470, protein: '47g', carbs: '13g', fat: '24g', prep: '18 mins', ingredients: '200g grilled salmon or chicken breast, mixed greens, 1/4 avocado, cherry tomatoes, lime dressing.', benefit: 'Celebrate completing 30 days of disciplined habits and body transformation!' }
+    ];
+
+    // =========================================================================
+    // 4. REAL HUMAN MOVEMENT KINEMATIC CANVAS ANIMATOR
+    // =========================================================================
+    const activeCanvases = new Map(); // canvasId -> motionType
+    let modalMotionType = 'dead_bug';
+    let animationFrameId = null;
+
+    function startHumanKinematicEngine() {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+      function renderLoop(timestamp) {
+        const t = timestamp * 0.0024; // Smooth realistic human tempo
+
+        // Render inline exercise card canvases
+        activeCanvases.forEach((motionType, canvasId) => {
+          const canvas = document.getElementById(canvasId);
+          if (canvas && canvas.offsetParent !== null) {
+            drawHumanMovement(canvas, motionType, t, false);
+          }
+        });
+
+        // Render modal canvas if open
+        const modal = document.getElementById('humanDemoModal');
+        if (modal && !modal.classList.contains('hidden')) {
+          const modalCanvas = document.getElementById('modalHumanCanvas');
+          if (modalCanvas) {
+            const phaseLabel = drawHumanMovement(modalCanvas, modalMotionType, t, true);
+            const phaseEl = document.getElementById('modalPhaseIndicator');
+            if (phaseEl) phaseEl.textContent = phaseLabel;
+          }
+        }
+
+        animationFrameId = requestAnimationFrame(renderLoop);
+      }
+
+      animationFrameId = requestAnimationFrame(renderLoop);
+    }
+
+    /**
+     * Draws an articulated, anatomically proportioned human figure performing
+     * the exact calisthenics movement in real-time with active core muscle glow.
+     */
+    function drawHumanMovement(canvas, motionType, t, isLarge) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return '';
+
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx.roundRect) {
+        // Fallback for older Android WebViews
+        ctx.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+      }
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle gym mat & grid floor
+      const floorY = H * 0.80;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.08, floorY);
+      ctx.lineTo(W * 0.92, floorY);
+      ctx.stroke();
+
+      // Exercise Mat highlight (Black & Gold Mat)
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+      ctx.beginPath();
+      ctx.roundRect(W * 0.14, floorY - 3, W * 0.72, 6, 3);
+      ctx.fill();
+
+      const scale = isLarge ? Math.min(W / 320, H / 190) : Math.min(W / 240, H / 130);
+      const cx = W * 0.5;
+      const cycle = (Math.sin(t) + 1) / 2; // 0 -> 1 -> 0 smooth rep cycle
+      const altCycle = Math.sin(t); // -1 -> +1 alternating limbs
+      let phaseText = cycle > 0.5 ? 'EXHALE • CONTRACT CORE' : 'INHALE • CONTROLLED RETURN';
+
+      // Helper to draw human limb segments with realistic muscle taper
+      function drawLimb(x1, y1, x2, y2, thickness, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = thickness * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function drawJoint(x, y, r, color = '#FACC15') {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawHead(x, y, r = 10) {
+        ctx.fillStyle = '#f4f4f5';
+        ctx.beginPath();
+        ctx.arc(x, y, r * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Active Core Glow Indicator (Vibrant Yellow/Gold)
+      function drawCoreGlow(x, y, intensity) {
+        const grad = ctx.createRadialGradient(x, y, 2, x, y, (18 + intensity * 8) * scale);
+        grad.addColorStop(0, `rgba(250, 204, 21, ${0.5 + intensity * 0.35})`);
+        grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, (22 + intensity * 8) * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const skinTone = '#e4e4e7';
+      const shirtColor = '#FACC15';
+      const shortsColor = '#27272a';
+
+      if (motionType === 'dead_bug') {
+        // Supine on mat, alternating opposite arm & leg extension
+        const hipX = cx - 8 * scale;
+        const hipY = floorY - 9 * scale;
+        const shX = cx + 34 * scale;
+        const shY = floorY - 10 * scale;
+
+        drawCoreGlow((hipX + shX) / 2, hipY - 3 * scale, cycle);
+        drawHead(shX + 16 * scale, shY - 2 * scale, 9);
+        drawLimb(hipX, hipY, shX, shY, 13, shirtColor); // Torso
+
+        // Right Leg (extends when altCycle > 0)
+        const rExt = Math.max(0, altCycle);
+        const rKneeX = hipX - (6 + rExt * 24) * scale;
+        const rKneeY = hipY - (28 - rExt * 18) * scale;
+        const rFootX = rKneeX - (24 + rExt * 16) * scale;
+        const rFootY = rKneeY + (2 + rExt * 6) * scale;
+        drawLimb(hipX, hipY, rKneeX, rKneeY, 9, shortsColor);
+        drawLimb(rKneeX, rKneeY, rFootX, rFootY, 7, skinTone);
+
+        // Left Leg (extends when altCycle < 0)
+        const lExt = Math.max(0, -altCycle);
+        const lKneeX = hipX - (4 + lExt * 24) * scale;
+        const lKneeY = hipY - (26 - lExt * 16) * scale;
+        const lFootX = lKneeX - (22 + lExt * 16) * scale;
+        const lFootY = lKneeY + (2 + lExt * 6) * scale;
+        drawLimb(hipX, hipY, lKneeX, lKneeY, 8, '#0f172a');
+        drawLimb(lKneeX, lKneeY, lFootX, lFootY, 6.5, '#94a3b8');
+
+        // Opposite Arm reaching overhead
+        const armAngle = -Math.PI / 2 + rExt * 1.25;
+        const handX = shX + Math.cos(armAngle) * 32 * scale;
+        const handY = shY + Math.sin(armAngle) * 32 * scale;
+        drawLimb(shX, shY, handX, handY, 6.5, skinTone);
+        drawJoint((hipX + shX) / 2, hipY - 2 * scale, 4, '#FEF08A');
+
+        phaseText = Math.abs(altCycle) > 0.65 ? 'EXHALE • EXTEND & BRACE SPINE' : 'INHALE • RETURN TO TABLETOP';
+
+      } else if (motionType === 'plank') {
+        // Forearm plank with subtle posterior pelvic tilt & breathing brace
+        const tilt = cycle * 4 * scale;
+        const footX = cx - 64 * scale;
+        const footY = floorY - 5 * scale;
+        const hipX = cx - 8 * scale;
+        const hipY = floorY - 34 * scale - tilt;
+        const shX = cx + 44 * scale;
+        const shY = floorY - 32 * scale;
+        const elbowX = shX + 4 * scale;
+        const elbowY = floorY - 5 * scale;
+        const handX = elbowX + 22 * scale;
+
+        drawCoreGlow(hipX + 16 * scale, hipY + 4 * scale, cycle);
+        drawLimb(footX, footY, hipX, hipY, 8.5, shortsColor);
+        drawLimb(hipX, hipY, shX, shY, 13, shirtColor);
+        drawLimb(shX, shY, elbowX, elbowY, 7, skinTone);
+        drawLimb(elbowX, elbowY, handX, elbowY, 6, skinTone);
+        drawHead(shX + 18 * scale, shY - 2 * scale, 9);
+        drawJoint(hipX + 15 * scale, hipY + 3 * scale, 4.5, '#FEF08A');
+
+        phaseText = cycle > 0.5 ? 'EXHALE • TUCK PELVIS & SQUEEZE ABS' : 'HOLD • MAINTAIN STRAIGHT LINE';
+
+      } else if (motionType === 'climber') {
+        // High plank mountain climbers
+        const footBaseX = cx - 64 * scale;
+        const footBaseY = floorY - 5 * scale;
+        const hipX = cx - 10 * scale;
+        const hipY = floorY - 40 * scale;
+        const shX = cx + 42 * scale;
+        const shY = floorY - 46 * scale;
+        const handX = shX + 4 * scale;
+        const handY = floorY - 4 * scale;
+
+        drawCoreGlow(hipX + 12 * scale, hipY + 4 * scale, Math.abs(altCycle));
+        drawLimb(shX, shY, handX, handY, 7, skinTone);
+        drawLimb(hipX, hipY, shX, shY, 13, shirtColor);
+        drawHead(shX + 16 * scale, shY - 6 * scale, 9);
+
+        // Leg 1 driving forward
+        const drive1 = (altCycle + 1) / 2;
+        const k1X = hipX + (-18 + drive1 * 42) * scale;
+        const k1Y = hipY + (16 - drive1 * 4) * scale;
+        const f1X = footBaseX + drive1 * 46 * scale;
+        drawLimb(hipX, hipY, k1X, k1Y, 8.5, shortsColor);
+        drawLimb(k1X, k1Y, f1X, footBaseY, 7, skinTone);
+
+        // Leg 2 alternating
+        const drive2 = 1 - drive1;
+        const k2X = hipX + (-18 + drive2 * 42) * scale;
+        const k2Y = hipY + (16 - drive2 * 4) * scale;
+        const f2X = footBaseX + drive2 * 46 * scale;
+        drawLimb(hipX, hipY, k2X, k2Y, 7.5, '#0f172a');
+        drawLimb(k2X, k2Y, f2X, footBaseY, 6, '#94a3b8');
+
+        phaseText = 'EXHALE • DRIVE KNEE TO CHEST SMOOTHLY';
+
+      } else if (motionType === 'bicycle' || motionType === 'hollow' || motionType === 'reverse_crunch') {
+        // Supine Crunch / Hollow / Reverse Crunch progression
+        const hipX = cx - 10 * scale;
+        const hipY = floorY - 10 * scale - (motionType === 'reverse_crunch' ? cycle * 12 * scale : 0);
+        const crunchLift = (motionType === 'hollow' ? 0.75 : cycle) * 18 * scale;
+        const shX = cx + 32 * scale;
+        const shY = floorY - 10 * scale - crunchLift;
+
+        drawCoreGlow((hipX + shX) / 2, (hipY + shY) / 2 - 4 * scale, cycle);
+        drawLimb(hipX, hipY, shX, shY, 13, shirtColor);
+        drawHead(shX + 13 * scale, shY - 8 * scale, 9);
+
+        // Elbow behind head
+        drawLimb(shX, shY, shX + 6 * scale, shY - 16 * scale, 6, skinTone);
+
+        // Dynamic legs
+        const legExt = motionType === 'reverse_crunch' ? (1 - cycle) * 20 : cycle * 24;
+        const kneeX = hipX - (14 + legExt * 0.5) * scale;
+        const kneeY = hipY - (26 - legExt * 0.3) * scale;
+        const footX = kneeX - (18 + legExt * 0.7) * scale;
+        const footY = kneeY + (4 - cycle * 8) * scale;
+
+        drawLimb(hipX, hipY, kneeX, kneeY, 9, shortsColor);
+        drawLimb(kneeX, kneeY, footX, footY, 7, skinTone);
+        drawJoint((hipX + shX) / 2, (hipY + shY) / 2, 4.5, '#FEF08A');
+
+        phaseText = cycle > 0.5 ? 'EXHALE • CRUNCH RIBS TO PELVIS' : 'INHALE • SLOW ECCENTRIC LOWER';
+
+      } else if (motionType === 'bridge') {
+        // Glute bridge march
+        const hipLift = (0.6 + cycle * 0.4) * 26 * scale;
+        const shX = cx + 36 * scale;
+        const shY = floorY - 8 * scale;
+        const hipX = cx - 6 * scale;
+        const hipY = floorY - 8 * scale - hipLift;
+        const kneeX = cx - 42 * scale;
+        const kneeY = floorY - 32 * scale;
+        const footX = cx - 46 * scale;
+        const footY = floorY - 4 * scale;
+
+        drawCoreGlow(hipX + 10 * scale, hipY, cycle);
+        drawHead(shX + 16 * scale, shY - 2 * scale, 9);
+        drawLimb(shX, shY, hipX, hipY, 13, shirtColor);
+        drawLimb(hipX, hipY, kneeX, kneeY, 9, shortsColor);
+        drawLimb(kneeX, kneeY, footX, footY, 7, skinTone);
+
+        // Marching leg lift
+        const marchLift = Math.max(0, altCycle) * 18 * scale;
+        drawLimb(hipX, hipY, kneeX + 6 * scale, kneeY - marchLift, 8, '#0f172a');
+        drawLimb(kneeX + 6 * scale, kneeY - marchLift, footX + 12 * scale, footY - marchLift * 1.3, 6.5, '#94a3b8');
+
+        phaseText = 'BRACE CORE • KEEP HIPS LEVEL DURING MARCH';
+
+      } else if (motionType === 'twist') {
+        // Seated V-Sit Russian Twist
+        const hipX = cx - 4 * scale;
+        const hipY = floorY - 9 * scale;
+        const shX = cx + 24 * scale;
+        const shY = floorY - 42 * scale;
+        const kneeX = cx - 34 * scale;
+        const kneeY = floorY - 30 * scale;
+        const heelX = cx - 54 * scale;
+        const heelY = floorY - 5 * scale;
+
+        drawCoreGlow((hipX + shX) / 2, (hipY + shY) / 2, Math.abs(altCycle));
+        drawLimb(hipX, hipY, kneeX, kneeY, 9, shortsColor);
+        drawLimb(kneeX, kneeY, heelX, heelY, 7, skinTone);
+        drawLimb(hipX, hipY, shX, shY, 13, shirtColor);
+        drawHead(shX + 6 * scale, shY - 14 * scale, 9);
+
+        // Rotating arms side to side
+        const twistOffset = altCycle * 18 * scale;
+        const handX = (hipX + shX) / 2 + twistOffset;
+        const handY = (hipY + shY) / 2 + 8 * scale;
+        drawLimb(shX, shY, handX, handY, 6.5, skinTone);
+        drawJoint(handX, handY, 4.5, '#FEF08A');
+
+        phaseText = 'EXHALE • ROTATE RIBCAGE SIDE-TO-SIDE';
+
+      } else if (motionType.startsWith('roller_')) {
+        // Kneeling rollout on a dual-wheel elbow-support ab roller (side view)
+        const range = motionType === 'roller_half' ? 0.5 : motionType === 'roller_oblique' ? 0.65 : 0.9;
+        let e = cycle;
+        if (motionType === 'roller_pause') {
+          // Hold near full reach for longer before returning
+          e = Math.min(1, Math.max(0, cycle * 1.35 - 0.1));
+        }
+        e = e * range;
+        const rollingOut = Math.cos(t) > 0;
+        const lerp = (a, b, k) => a + (b - a) * k;
+
+        const kneeX = cx - 52 * scale;
+        const kneeY = floorY - 4 * scale;
+        const footX = kneeX - 28 * scale;
+        const padY = floorY - 22 * scale; // elbow pad height
+        const wheelR = 7 * scale;
+        const wheelY = floorY - wheelR;
+
+        // Thigh tilts forward as the body extends
+        const thighA = lerp(0.3, 1.05, e);
+        const hipX = kneeX + Math.sin(thighA) * 30 * scale;
+        const hipY = kneeY - Math.cos(thighA) * 30 * scale;
+        // Torso flattens toward horizontal
+        const torsoB = lerp(-0.32, -0.1, e);
+        const shX = hipX + Math.cos(torsoB) * 46 * scale;
+        const shY = hipY + Math.sin(torsoB) * 46 * scale;
+        // Upper arm from shoulder down/forward to the elbow pad
+        const upperArm = 24 * scale;
+        const drop = Math.min(upperArm, Math.max(0, padY - shY));
+        const elbowX = shX + Math.sqrt(Math.max(0, upperArm * upperArm - drop * drop));
+        const elbowY = padY;
+        const wheelX = elbowX + 8 * scale;
+
+        drawCoreGlow((hipX + shX) / 2, (hipY + shY) / 2 + 2 * scale, e / range);
+
+        // Shin on the mat & thigh
+        drawLimb(kneeX, kneeY, footX, floorY - 3 * scale, 7, skinTone);
+        drawLimb(kneeX, kneeY, hipX, hipY, 9, shortsColor);
+        // Torso & head
+        drawLimb(hipX, hipY, shX, shY, 13, shirtColor);
+        drawHead(shX + Math.cos(torsoB) * 15 * scale, shY + Math.sin(torsoB) * 15 * scale - 5 * scale, 9);
+
+        // --- Ab roller: rear wheel, frame, elbow pad, grips, front wheel ---
+        const wheelOffset = motionType === 'roller_oblique' ? altCycle * 3 * scale : 0;
+        ctx.fillStyle = '#3f3f46';
+        ctx.beginPath();
+        ctx.arc(wheelX + 3 * scale + wheelOffset, wheelY, wheelR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#71717a';
+        ctx.lineWidth = 2.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(wheelX, wheelY);
+        ctx.lineTo(elbowX - 2 * scale, padY + 4 * scale);
+        ctx.moveTo(wheelX, wheelY);
+        ctx.lineTo(elbowX + 18 * scale, padY + 4 * scale);
+        ctx.stroke();
+        ctx.fillStyle = '#18181b';
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 1.2 * scale;
+        ctx.beginPath();
+        ctx.roundRect(elbowX - 6 * scale, padY + 1 * scale, 28 * scale, 5 * scale, 2 * scale);
+        ctx.fill();
+        ctx.stroke();
+        drawLimb(elbowX + 22 * scale, padY + 2 * scale, elbowX + 22 * scale, padY - 6 * scale, 3, '#a1a1aa');
+
+        // Upper arm, forearm resting on pad, hand on grip
+        drawLimb(shX, shY, elbowX, elbowY, 7, skinTone);
+        drawLimb(elbowX, elbowY, elbowX + 20 * scale, elbowY - 2 * scale, 6, skinTone);
+        drawJoint(elbowX + 21 * scale, elbowY - 3 * scale, 3.5, '#FEF08A');
+
+        // Front wheel with spinning spoke
+        ctx.fillStyle = '#52525b';
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 1.5 * scale;
+        ctx.beginPath();
+        ctx.arc(wheelX - wheelOffset, wheelY, wheelR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        const spin = (wheelX / wheelR) % (Math.PI * 2);
+        ctx.beginPath();
+        ctx.moveTo(wheelX - wheelOffset, wheelY);
+        ctx.lineTo(wheelX - wheelOffset + Math.cos(spin) * wheelR, wheelY + Math.sin(spin) * wheelR);
+        ctx.stroke();
+        drawJoint(wheelX - wheelOffset, wheelY, 2, '#FACC15');
+
+        if (motionType === 'roller_oblique') {
+          phaseText = (altCycle > 0 ? 'RIGHT DIAGONAL • ' : 'LEFT DIAGONAL • ') + (rollingOut ? 'INHALE, ROLL OUT' : 'EXHALE, PULL BACK');
+        } else if (motionType === 'roller_pause' && e >= range * 0.98) {
+          phaseText = 'HOLD 2s • RIBS DOWN, GLUTES TIGHT';
+        } else {
+          phaseText = rollingOut ? 'INHALE • ROLL OUT SLOW, BACK FLAT' : 'EXHALE • PULL BACK WITH YOUR ABS';
+        }
+      }
+
+      ctx.restore();
+      return phaseText;
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING & INTERACTIVITY
+    // =========================================================================
+    function renderAll() {
+      const day = Math.min(END_DAY, Math.max(START_DAY, appState.selectedDay));
+      appState.selectedDay = day;
+      const dayData = appState.days[day];
+      const workout = getWorkoutForDay(day);
+      const dinner = DINNER_PLAN_30[day - 1];
+
+      // Update Header Subtext
+      const bmi = (appState.weight / Math.pow(appState.height / 100, 2)).toFixed(1);
+      document.getElementById('headerSubtext').textContent = `${appState.height} cm • ${appState.weight} kg (BMI ${bmi}) • 30-Day Six-Pack Challenge`;
+      document.getElementById('phaseBadge').textContent = workout.phase;
+      document.getElementById('dashStartBmi').textContent = `BMI ${bmi}`;
+
+      // Render Days 1 to 30 Strip
+      const strip = document.getElementById('dayStrip');
+      strip.innerHTML = '';
+      for (let d = START_DAY; d <= END_DAY; d++) {
+        const dInfo = appState.days[d];
+        const isDone = dInfo.steps >= 8000 && dInfo.workout && dInfo.dinner;
+        const isSelected = d === day;
+
+        const btn = document.createElement('button');
+        btn.onclick = () => selectDay(d);
+        btn.className = `oneui-pill shrink-0 w-12 h-14 flex flex-col items-center justify-center border text-xs font-bold relative ${
+          isSelected
+            ? 'bg-gradient-to-b from-yellow-300 to-amber-500 text-zinc-950 border-yellow-200 shadow-lg shadow-yellow-500/30'
+            : isDone
+            ? 'bg-yellow-400/15 text-yellow-300 border-yellow-400/40'
+            : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-yellow-500/40'
+        }`;
+
+        btn.innerHTML = `
+          <span class="text-[10px] uppercase opacity-75">Day</span>
+          <span class="text-sm font-extrabold">${d}</span>
+          <span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isDone ? (isSelected ? 'bg-zinc-950' : 'bg-yellow-400') : 'bg-transparent'}"></span>
+        `;
+        strip.appendChild(btn);
+      }
+
+      // Auto-scroll selected day into view smoothly
+      setTimeout(() => {
+        const activeBtn = strip.children[day - START_DAY];
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }, 50);
+
+      // Update Checklist Card
+      document.getElementById('checklistHeading').textContent = `Day ${day} Mission Log`;
+      document.getElementById('stepTargetHeading').textContent = 'Daily Step Target (8,000 Min)';
+      document.getElementById('stepSlider').value = dayData.steps;
+      document.getElementById('stepCountDisplay').textContent = Number(dayData.steps).toLocaleString();
+
+      const stepsMet = dayData.steps >= 8000;
+      const stepStatusEl = document.getElementById('stepStatusText');
+      if (stepsMet) {
+        stepStatusEl.textContent = `Goal Achieved! (+${(dayData.steps - 8000).toLocaleString()} bonus steps)`;
+        stepStatusEl.className = 'text-xs font-bold text-yellow-400';
+      } else {
+        stepStatusEl.textContent = `${(8000 - dayData.steps).toLocaleString()} steps remaining to hit 8,000`;
+        stepStatusEl.className = 'text-xs font-medium text-amber-400';
+      }
+
+      document.getElementById('chkWorkout').checked = !!dayData.workout;
+      document.getElementById('chkDinner').checked = !!dayData.dinner;
+      document.getElementById('chkDinnerTab').checked = !!dayData.dinner;
+      document.getElementById('workoutSummaryText').textContent = `${workout.exercises.length} joint-safe movements • ${workout.phase.split('•')[0].trim()}`;
+      document.getElementById('dinnerSummaryText').textContent = `${dinner.title} (${dinner.kcal} kcal)`;
+
+      const completedCount = (stepsMet ? 1 : 0) + (dayData.workout ? 1 : 0) + (dayData.dinner ? 1 : 0);
+      const scoreBadge = document.getElementById('dailyScoreBadge');
+      scoreBadge.innerHTML = `<i class="fa-solid fa-bolt"></i> ${completedCount}/3 Complete`;
+      scoreBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold ${
+        completedCount === 3
+          ? 'bg-yellow-400 text-zinc-950 border-yellow-200'
+          : 'bg-zinc-900 border-yellow-500/30 text-yellow-400'
+      }`;
+
+      // Update Comparison Dashboard Metrics
+      const startW = Number(appState.weight);
+      const targetW = (startW - 5.8).toFixed(1);
+      const startFat = Number(appState.bodyFat);
+      const targetFat = Math.max(12, startFat - 5.3).toFixed(1);
+
+      document.getElementById('dashStartWeight').textContent = `${startW.toFixed(1)} kg`;
+      document.getElementById('dashStartFat').textContent = `${startFat.toFixed(1)}%`;
+      document.getElementById('dashTargetWeight').textContent = `${targetW} kg (-5.8kg)`;
+      document.getElementById('dashTargetFat').textContent = `${targetFat}% (-5.3%)`;
+
+      let totalCompletedDays = 0;
+      for (let d = START_DAY; d <= END_DAY; d++) {
+        const info = appState.days[d];
+        if (info.steps >= 8000 && info.workout && info.dinner) totalCompletedDays++;
+      }
+      document.getElementById('daysCompletedCount').textContent = totalCompletedDays;
+      const pct = Math.round((totalCompletedDays / TOTAL_WINDOW_DAYS) * 100);
+      document.getElementById('overallProgressPct').textContent = `${pct}% (${totalCompletedDays}/30 Days Complete)`;
+      document.getElementById('overallProgressBar').style.width = `${Math.max(4, pct)}%`;
+
+      // Render Workout Tab Content
+      renderWorkoutTab(day, workout, dayData);
+
+      // Render Dinner Tab Content
+      renderDinnerTab(day, dinner);
+    }
+
+    function renderWorkoutTab(day, workout, dayData) {
+      document.getElementById('workoutPhaseLabel').textContent = workout.phase;
+      document.getElementById('workoutDayTitle').textContent = workout.title;
+
+      const container = document.getElementById('exerciseListContainer');
+      container.innerHTML = '';
+      activeCanvases.clear();
+
+      workout.exercises.forEach((ex, idx) => {
+        const canvasId = `exCanvas_${day}_${idx}`;
+        activeCanvases.set(canvasId, ex.motionType);
+        const isExDone = !!(dayData.completedExercises && dayData.completedExercises[ex.id]);
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border transition ${
+          isExDone ? 'bg-yellow-400/10 border-yellow-400/45' : 'bg-zinc-950/95 border-zinc-800'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${isExDone ? 'checked' : ''} onchange="toggleSingleExercise('${ex.id}', this.checked)" class="mt-1 w-5 h-5 rounded accent-yellow-400 cursor-pointer shrink-0" />
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white">${idx + 1}. ${ex.name}</h3>
+                <p class="text-xs text-yellow-400 font-semibold mt-0.5">${ex.setsReps}${ex.equipment ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold border border-amber-400/30"><i class="fa-solid fa-dharmachakra mr-0.5"></i>Ab Roller</span>' : ''}</p>
+                <p class="text-[11px] text-zinc-400 mt-0.5"><i class="fa-solid fa-shield-heart text-amber-400 mr-1"></i>${ex.jointNote}</p>
+              </div>
+            </div>
+            <button onclick="openHumanDemoModal('${ex.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/40 text-xs font-bold text-yellow-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-person"></i>
+              <span>Human Demo</span>
+            </button>
+          </div>
+
+          <!-- Live Embedded Human Movement Animation Canvas -->
+          <div onclick="openHumanDemoModal('${ex.id}')" class="relative rounded-xl bg-[#060608] border border-zinc-800/90 overflow-hidden cursor-pointer group">
+            <canvas id="${canvasId}" class="w-full h-32 block"></canvas>
+            <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[10px] pointer-events-none">
+              <span class="px-2 py-0.5 rounded bg-zinc-900/95 text-yellow-400 font-semibold border border-yellow-500/30">
+                <i class="fa-solid fa-play mr-1"></i> Live Biomechanical Motion
+              </span>
+              <span class="text-zinc-400 group-hover:text-yellow-300 transition">Tap for posture guide →</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderDinnerTab(day, dinner) {
+      document.getElementById('dinnerDayHeader').textContent = `Day ${day} Clean Dinner Plan`;
+
+      const featured = document.getElementById('featuredDinnerCard');
+      featured.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300">Day ${day} Evening Meal</span>
+          <span class="text-xs text-zinc-400"><i class="fa-regular fa-clock mr-1"></i>Prep: ${dinner.prep}</span>
+        </div>
+        <h3 class="text-lg font-extrabold text-white mb-3">${dinner.title}</h3>
+
+        <!-- Macro Pills -->
+        <div class="grid grid-cols-4 gap-2 mb-3 text-center">
+          <div class="p-2 rounded-xl bg-zinc-950 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Calories</p>
+            <p class="text-sm font-extrabold text-yellow-400">${dinner.kcal}</p>
+          </div>
+          <div class="p-2 rounded-xl bg-zinc-950 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Protein</p>
+            <p class="text-sm font-extrabold text-amber-300">${dinner.protein}</p>
+          </div>
+          <div class="p-2 rounded-xl bg-zinc-950 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Net Carbs</p>
+            <p class="text-sm font-extrabold text-zinc-200">${dinner.carbs}</p>
+          </div>
+          <div class="p-2 rounded-xl bg-zinc-950 border border-zinc-800">
+            <p class="text-[10px] text-zinc-400">Healthy Fat</p>
+            <p class="text-sm font-extrabold text-yellow-200">${dinner.fat}</p>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs text-zinc-300">
+          <p><strong class="text-white">Ingredients:</strong> ${dinner.ingredients}</p>
+          <p class="p-2.5 rounded-xl bg-yellow-400/10 border border-yellow-400/25 text-yellow-100">
+            <i class="fa-solid fa-wand-magic-sparkles text-yellow-400 mr-1"></i> <strong>Why it works for 95kg fat loss:</strong> ${dinner.benefit}
+          </p>
+        </div>
+      `;
+
+      const listEl = document.getElementById('allDinnersList');
+      listEl.innerHTML = '';
+      DINNER_PLAN_30.forEach(item => {
+        const isDone = appState.days[item.day]?.dinner;
+        const isCurrent = item.day === day;
+        const row = document.createElement('div');
+        row.onclick = () => selectDay(item.day);
+        row.className = `p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition ${
+          isCurrent
+            ? 'bg-yellow-400/15 border-yellow-400/50'
+            : 'bg-zinc-950/90 border-zinc-800 hover:border-yellow-500/35'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${
+              isDone ? 'bg-yellow-400 text-zinc-950' : 'bg-zinc-900 text-zinc-300 border border-zinc-800'
+            }">D${item.day}</span>
+            <div class="truncate">
+              <p class="text-xs font-bold text-white truncate">${item.title}</p>
+              <p class="text-[11px] text-zinc-400">${item.kcal} kcal • Protein ${item.protein}</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold shrink-0 ${isDone ? 'text-yellow-400' : 'text-zinc-600'}">
+            ${isDone ? '<i class="fa-solid fa-circle-check"></i>' : '<i class="fa-regular fa-circle"></i>'}
+          </span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 6. USER ACTIONS & EVENT HANDLERS
+    // =========================================================================
+    function switchTab(tabName) {
+      ['dashboard', 'workout', 'dinner'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          navBtn.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl bg-yellow-400/15 text-yellow-400 font-bold text-xs transition';
+        } else {
+          navBtn.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 hover:text-white font-semibold text-xs transition';
+        }
+      });
+    }
+
+    function selectDay(day) {
+      appState.selectedDay = Math.min(END_DAY, Math.max(START_DAY, day));
+      saveState();
+      renderAll();
+    }
+
+    function resetChallengeProgress() {
+      appState.selectedDay = START_DAY;
+      appState.days = createFreshDaysMap();
+      saveState();
+      renderAll();
+      showToast('Challenge reset back to Day 1 • 0/30 Days.');
+    }
+
+    function updateSteps(val) {
+      const steps = parseInt(val, 10) || 0;
+      appState.days[appState.selectedDay].steps = steps;
+      saveState();
+      renderAll();
+    }
+
+    function addSteps(delta) {
+      const cur = appState.days[appState.selectedDay].steps || 0;
+      updateSteps(Math.min(20000, cur + delta));
+      showToast(`Added +${delta.toLocaleString()} steps!`);
+    }
+
+    function setStepsGoal() {
+      const cur = appState.days[appState.selectedDay].steps || 0;
+      if (cur < 8000) updateSteps(8000);
+      showToast('8,000+ Daily Step Goal Verified!');
+    }
+
+    function toggleChecklistItem(key, checked) {
+      appState.days[appState.selectedDay][key] = checked;
+      saveState();
+      renderAll();
+      if (checked) {
+        showToast(key === 'workout' ? 'Day Calisthenics logged! Great discipline.' : 'Clean Dinner logged! Overnight fat burn active.');
+      }
+    }
+
+    function toggleSingleExercise(exId, checked) {
+      const dayObj = appState.days[appState.selectedDay];
+      if (!dayObj.completedExercises) dayObj.completedExercises = {};
+      dayObj.completedExercises[exId] = checked;
+
+      const workout = getWorkoutForDay(appState.selectedDay);
+      const allDone = workout.exercises.every(e => dayObj.completedExercises[e.id]);
+      if (allDone) dayObj.workout = true;
+
+      saveState();
+      renderAll();
+    }
+
+    function markAllExercisesDone() {
+      const dayObj = appState.days[appState.selectedDay];
+      const workout = getWorkoutForDay(appState.selectedDay);
+      if (!dayObj.completedExercises) dayObj.completedExercises = {};
+      workout.exercises.forEach(e => { dayObj.completedExercises[e.id] = true; });
+      dayObj.workout = true;
+      saveState();
+      renderAll();
+      showToast(`Day ${appState.selectedDay} Calisthenics Routine Completed!`);
+    }
+
+    function recalibrateAI() {
+      const h = parseFloat(document.getElementById('inputHeight').value) || 172;
+      const w = parseFloat(document.getElementById('inputWeight').value) || 95;
+      const bf = parseFloat(document.getElementById('inputBodyFat').value) || 31.5;
+      const vf = parseFloat(document.getElementById('inputVisceral').value) || 14;
+
+      appState.height = h;
+      appState.weight = w;
+      appState.bodyFat = bf;
+      appState.visceralFat = vf;
+      saveState();
+      renderAll();
+
+      const bmi = (w / Math.pow(h / 100, 2)).toFixed(1);
+      const advice = w >= 90
+        ? `Joint-Protection Mode Active (${h}cm / ${w}kg, BMI ${bmi}): Prioritizing low-impact core compression, planks, and 8,000+ steady steps to shed visceral fat (${vf}) safely.`
+        : `Athletic Shred Mode Active (${h}cm / ${w}kg, BMI ${bmi}): Increasing hollow-body and dynamic abdominal time-under-tension for six-pack definition.`;
+
+      document.getElementById('aiPrescriptionBox').innerHTML = `<strong class="text-yellow-400"><i class="fa-solid fa-robot mr-1"></i> AI Biometric Prescription Updated:</strong> ${advice}`;
+      showToast('AI Plan recalibrated to your biometrics!');
+    }
+
+    function handleTanitaUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      document.getElementById('tanitaFileName').textContent = `Parsed: ${file.name}`;
+      // Simulated intelligent extraction from Tanita body composition report
+      showToast('Tanita Report scanned! AI updated visceral & core targets.');
+      document.getElementById('aiPrescriptionBox').innerHTML = `
+        <strong class="text-yellow-400"><i class="fa-solid fa-file-medical mr-1"></i> Tanita Report Analyzed (${file.name}):</strong>
+        Segmental trunk fat & BMR (~1,890 kcal) detected. Your 30-day evening dinner cap is locked at <strong>380–470 kcal</strong> with <strong>42g+ lean protein</strong> while maintaining 8,000+ daily steps.
+      `;
+    }
+
+    // Human Demo Modal Controls
+    function openHumanDemoModal(exId) {
+      // Prefer the day-specific version (with that day's sets/reps)
+      const ex = getWorkoutForDay(appState.selectedDay).exercises.find(e => e.id === exId) || EXERCISE_LIBRARY[exId];
+      if (!ex) return;
+
+      modalMotionType = ex.motionType;
+      document.getElementById('modalExTitle').textContent = ex.name;
+      document.getElementById('modalTargetMuscles').textContent = `Target: ${ex.muscles}`;
+      document.getElementById('modalSetsReps').textContent = `${ex.setsReps} • 45s Rest`;
+
+      const stepsList = document.getElementById('modalFormSteps');
+      stepsList.innerHTML = ex.cues.map((cue, i) => `
+        <li class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-yellow-400/20 text-yellow-400 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+          <span>${cue}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('humanDemoModal').classList.remove('hidden');
+    }
+
+    function closeHumanDemoModal() {
+      document.getElementById('humanDemoModal').classList.add('hidden');
+    }
+
+    // App Guide & Prompt Modal Controls
+    function openAppGuideModal() {
+      document.getElementById('appGuideModal').classList.remove('hidden');
+    }
+
+    function closeAppGuideModal() {
+      document.getElementById('appGuideModal').classList.add('hidden');
+    }
+
+    function copyMasterPrompt() {
+      const textarea = document.getElementById('masterPromptText');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast('Advanced AI Master Prompt copied to clipboard!');
+    }
+
+    // Non-blocking Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    // Android hardware back button: close modals, then return to Dashboard, then exit
+    window.handleAndroidBack = function () {
+      for (const id of ['humanDemoModal', 'appGuideModal']) {
+        const m = document.getElementById(id);
+        if (m && !m.classList.contains('hidden')) { m.classList.add('hidden'); return true; }
+      }
+      if (document.getElementById('tab-dashboard').classList.contains('hidden')) {
+        switchTab('dashboard');
+        return true;
+      }
+      return false;
+    };
+
+    // Initialize on Load
+    window.addEventListener('load', () => {
+      document.getElementById('inputHeight').value = appState.height;
+      document.getElementById('inputWeight').value = appState.weight;
+      document.getElementById('inputBodyFat').value = appState.bodyFat;
+      document.getElementById('inputVisceral').value = appState.visceralFat;
+      renderAll();
+      startHumanKinematicEngine();
+    });
+  </script>
+</body>
+</html>
